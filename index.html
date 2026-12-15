@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<title>Yarn Test Report</title>
+<style>
+  :root{
+    --green:#14532d; --green2:#166534; --bg:#f3f5f2; --card:#fff; --line:#dfe4dc;
+    --text:#1b2a1f; --muted:#5f6f63; --warn:#b45309; --err:#b91c1c; --ok:#166534;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    padding-bottom:env(safe-area-inset-bottom)}
+  header{background:var(--green);color:#fff;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));
+    position:sticky;top:0;z-index:5;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+  header h1{margin:0;font-size:18px;font-weight:650}
+  header .sub{font-size:12px;opacity:.8;margin-top:2px}
+  main{max-width:760px;margin:0 auto;padding:14px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .inputs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .inputs .full{grid-column:1/-1}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+  input[type=text],select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #c5cdc2;border-radius:9px;background:#fff;color:var(--text)}
+  input[type=text]:focus,select:focus,textarea:focus{outline:2px solid #86c19a;border-color:var(--green2)}
+  textarea{min-height:76px;resize:vertical}
+  textarea[readonly]{background:#f1f4ef;color:#33433a}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px 6px;font-size:13px;color:var(--muted)}
+  button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px 14px;cursor:pointer;background:var(--green2);color:#fff}
+  button.sec{background:#e6ece3;color:var(--green)}
+  button.ghost{background:transparent;color:var(--green2);padding:6px 8px}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .msg{padding:10px 12px;border-radius:9px;font-size:14px;margin:10px 0}
+  .msg.err{background:#fee2e2;color:var(--err)}
+  .msg.info{background:#e8f1ea;color:var(--ok)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+  .card h3{margin:0;padding:10px 14px;background:#eaf1e8;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .card h3 small{font-weight:500;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:12px 14px}
+  .grid .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .grid .v{font-weight:600;word-break:break-word}
+  .sec-b{padding:0 14px 14px}
+  .sec-b .row{display:flex;justify-content:space-between;align-items:center;margin:10px 0 4px}
+  .lockstate{font-size:12px;font-weight:600}
+  .lockstate.locked{color:var(--warn)} .lockstate.open{color:var(--ok)}
+  .photo{border-top:1px dashed var(--line);padding:12px 14px;background:#fafbf9}
+  .photo .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .photo img.prev{max-width:100%;max-height:220px;border-radius:8px;margin-top:10px;display:block;border:1px solid var(--line)}
+  .links a{display:inline-block;margin:4px 10px 0 0;color:var(--green2);font-weight:600}
+  .status{font-size:13px;margin-top:6px}
+  .status.err{color:var(--err)} .status.ok{color:var(--ok)}
+  .hint{font-size:12px;color:var(--muted)}
+  #overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+  #overlay.show{display:flex}
+  #modal{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:340px}
+  #modal h2{margin:0 0 4px;font-size:17px}
+  #modal .btns{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Yarn Test Report</h1>
+  <div class="sub" id="sub">Loading data…</div>
+</header>
+
+<main>
+  <section class="panel">
+    <div class="inputs">
+      <div>
+        <label for="lot">Lot No</label>
+        <input id="lot" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="e.g. 40278">
+      </div>
+      <div>
+        <label for="brand">Brand</label>
+        <input id="brand" type="text" list="brandList" autocomplete="off" autocapitalize="characters" placeholder="e.g. CONTINENTAL">
+        <datalist id="brandList"></datalist>
+      </div>
+      <div class="full">
+        <label for="year">Year</label>
+        <select id="year"></select>
+      </div>
+    </div>
+  </section>
+
+  <div id="banner"></div>
+  <div class="bar"><span id="count"></span><span><button class="ghost" id="reload">↻ Refresh data</button><button class="ghost" id="lockBtn" style="display:none">🔒 Lock editing</button></span></div>
+  <div id="results"></div>
+</main>
+
+<div id="overlay"><div id="modal" role="dialog" aria-modal="true">
+  <h2>Enter password</h2>
+  <div class="hint">Needed to edit Quality Comments and Higher Management &amp; Merchant.</div>
+  <input id="pw" type="password" autocomplete="off" style="margin-top:10px;width:100%;font:inherit;padding:11px 12px;border:1px solid #c5cdc2;border-radius:9px">
+  <div id="pwErr" class="status err"></div>
+  <div class="btns"><button class="sec" id="pwCancel">Cancel</button><button id="pwOk">Unlock</button></div>
+</div></div>
+
+<script>
+/* ============ SETTINGS ============ */
+// Paste the Web App URL you get after deploying Code.gs in Google Apps Script
+const API_URL = 'https://script.google.com/macros/s/AKfycbzM8D9TFtOVJU_iDDoN4vVlMQPggKKaO8M_2yfz4-f9ZsDdh35qSb0gUHFEc69ZwA2lKQ/exec';
+const MAX_RESULTS = 25;          // cards shown at once
+const AUTO_LOCK_MINUTES = 5;     // editing locks again after this much idle time
+/* ================================== */
+
+const $ = id => document.getElementById(id);
+let ALL = [], SHEETS = [];
+let sessionPw = null, lockTimer = null;
+
+function el(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (k==='class') e.className=v; else if (k==='text') e.textContent=v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v);
+  }
+  kids.flat().forEach(c => e.append(c));
+  return e;
+}
+const norm = s => String(s||'').toLowerCase().replace(/\s+/g,'');
+const yearOf = sheet => (String(sheet).match(/\d{4}/)||[sheet])[0];
+
+async function api(body){
+  const opt = body
+    ? {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)}
+    : {};
+  const url = body ? API_URL : API_URL + (API_URL.includes('?')?'&':'?') + 'action=data&t=' + Date.now();
+  const r = await fetch(url, opt);
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Server error');
+  return j;
+}
+
+function banner(text, kind){
+  const b = $('banner'); b.innerHTML='';
+  if (text) b.append(el('div',{class:'msg '+(kind||'info'),text}));
+}
+
+async function loadData(){
+  if (API_URL.startsWith('PASTE_')){ banner('Setup not finished: put the Apps Script Web App URL in API_URL inside this file.','err'); $('sub').textContent='Not connected'; return; }
+  $('sub').textContent = 'Loading data…';
+  banner('');
+  try{
+    const j = await api();
+    ALL = j.rows; SHEETS = j.sheets;
+    const yr = $('year'); const keep = yr.value; yr.innerHTML='';
+    yr.append(el('option',{value:'all',text:'All years'}));
+    SHEETS.forEach(s => yr.append(el('option',{value:s,text:yearOf(s)})));
+    yr.value = keep && [...yr.options].some(o=>o.value===keep) ? keep : (SHEETS[0]||'all');
+    const brands = [...new Set(ALL.map(r=>r.brand).filter(Boolean))].sort();
+    const dl = $('brandList'); dl.innerHTML='';
+    brands.forEach(b => dl.append(el('option',{value:b})));
+    $('sub').textContent = ALL.length + ' records · updated ' + new Date(j.time).toLocaleString();
+    render();
+  }catch(e){
+    $('sub').textContent='Could not load';
+    banner('Could not load data: '+e.message+'. Check internet and press Refresh.','err');
+  }
+}
+
+function search(){
+  const lot = norm($('lot').value), brand = norm($('brand').value), sheet = $('year').value;
+  if (!lot && !brand) return null;
+  let rows = ALL.filter(r =>
+    (sheet==='all' || r.sheet===sheet) &&
+    (!lot || norm(r.lot).includes(lot)) &&
+    (!brand || norm(r.brand).includes(brand)));
+  const rank = r => (lot && norm(r.lot)===lot ? 0 : 1) + (brand && norm(r.brand)===brand ? 0 : 1);
+  rows.sort((a,b)=> rank(a)-rank(b) || SHEETS.indexOf(a.sheet)-SHEETS.indexOf(b.sheet) || b.row-a.row);
+  return rows;
+}
+
+function render(){
+  card.refreshers = [];
+  const out = $('results'); out.innerHTML='';
+  const rows = search();
+  if (rows===null){ $('count').textContent=''; out.append(el('div',{class:'empty',text:'Type a Lot No and/or Brand to see the report.'})); return; }
+  $('count').textContent = rows.length + ' record' + (rows.length===1?'':'s') + ' found' + (rows.length>MAX_RESULTS?' (showing first '+MAX_RESULTS+' – type more to narrow)':'');
+  if (!rows.length){ out.append(el('div',{class:'empty',text:'No matching record.'})); return; }
+  rows.slice(0,MAX_RESULTS).forEach(r => out.append(card(r)));
+}
+
+function kv(k,v){ return el('div',{}, el('div',{class:'k',text:k}), el('div',{class:'v',text:v||'—'})); }
+function keyOf(r){ return {lot:r.lot, brand:r.brand, buyer:r.buyer, order:r.order, color:r.color}; }
+
+function card(r){
+  const qc = el('textarea',{readonly:'',rows:'3'}); qc.value = r.qc;
+  const mg = el('textarea',{readonly:'',rows:'3'}); mg.value = r.mgmt;
+  const state = el('span',{class:'lockstate locked',text:'🔒 Locked'});
+  const unlockBtn = el('button',{class:'sec',text:'Unlock to edit'});
+  const saveBtn = el('button',{text:'Save changes',disabled:''});
+  const saveSt = el('div',{class:'status'});
+  const orig = {qc:r.qc, mgmt:r.mgmt};
+
+  const apply = () => {
+    const open = !!sessionPw;
+    [qc,mg].forEach(t => open ? t.removeAttribute('readonly') : t.setAttribute('readonly',''));
+    state.className = 'lockstate ' + (open?'open':'locked');
+    state.textContent = open ? '✏️ Editing enabled' : '🔒 Locked';
+    unlockBtn.style.display = open ? 'none' : '';
+    saveBtn.style.display = open ? '' : 'none';
+    saveBtn.disabled = !(open && (qc.value!==orig.qc || mg.value!==orig.mgmt));
+  };
+  card.refreshers.push(apply);
+  [qc,mg].forEach(t => t.addEventListener('input',()=>{ apply(); resetLock(); }));
+  unlockBtn.addEventListener('click', ()=> askPassword());
+  saveBtn.addEventListener('click', async ()=>{
+    saveBtn.disabled = true; saveSt.className='status'; saveSt.textContent='Saving…';
+    try{
+      await api({action:'save', password:sessionPw, sheet:r.sheet, row:r.row, key:keyOf(r), qc:qc.value, mgmt:mg.value});
+      orig.qc = r.qc = qc.value; orig.mgmt = r.mgmt = mg.value;
+      saveSt.className='status ok'; saveSt.textContent='✔ Saved to sheet';
+    }catch(e){
+      saveSt.className='status err'; saveSt.textContent='✖ '+e.message;
+      if (/password/i.test(e.message)) lockAll();
+    }
+    apply();
+  });
+
+  // ----- photo box -----
+  const camIn = el('input',{type:'file',accept:'image/*',capture:'environment'});
+  const galIn = el('input',{type:'file',accept:'image/*'});
+  const prev = el('img',{class:'prev',style:'display:none',alt:'Selected photo'});
+  const upBtn = el('button',{text:'⬆ Upload photo',disabled:'',style:'display:none'});
+  const upSt = el('div',{class:'status'});
+  const links = el('div',{class:'links'});
+  let blob = null;
+  const showLinks = txt => {
+    links.innerHTML='';
+    String(txt||'').split(/\s+/).filter(u=>/^https?:\/\//.test(u)).forEach((u,i)=>
+      links.append(el('a',{href:u,target:'_blank',rel:'noopener',text:'📷 Photo '+(i+1)})));
+  };
+  showLinks(r.photo);
+  const pick = async f => {
+    if (!f) return;
+    upSt.className='status'; upSt.textContent='Preparing photo…';
+    try{
+      blob = await shrink(f);
+      prev.src = URL.createObjectURL(blob); prev.style.display='';
+      upBtn.style.display=''; upBtn.disabled=false;
+      upSt.textContent='Ready – ' + Math.round(blob.size/1024) + ' KB. Press Upload.';
+    }catch(e){ upSt.className='status err'; upSt.textContent='Could not read this photo: '+e.message; }
+  };
+  camIn.addEventListener('change',()=>pick(camIn.files[0]));
+  galIn.addEventListener('change',()=>pick(galIn.files[0]));
+  upBtn.addEventListener('click', async ()=>{
+    upBtn.disabled=true; upSt.className='status'; upSt.textContent='Uploading… please wait';
+    try{
+      const data = await toBase64(blob);
+      const j = await api({action:'photo', sheet:r.sheet, row:r.row, key:keyOf(r), mime:'image/jpeg', data});
+      r.photo = j.photo; showLinks(r.photo);
+      upSt.className='status ok'; upSt.textContent='✔ Photo saved to Drive and link added to the sheet';
+      prev.style.display='none'; upBtn.style.display='none'; blob=null; camIn.value=''; galIn.value='';
+    }catch(e){ upSt.className='status err'; upSt.textContent='✖ '+e.message; upBtn.disabled=false; }
+  });
+
+  const photoBox = el('div',{class:'photo'},
+    el('label',{text:'Report photo'}),
+    links,
+    el('div',{class:'btns'},
+      el('button',{class:'sec',text:'📷 Take photo',onclick:()=>camIn.click()}),
+      el('button',{class:'sec',text:'🖼 Choose from gallery',onclick:()=>galIn.click()}),
+      camIn, galIn),
+    prev, el('div',{class:'btns'},upBtn), upSt);
+
+  const c = el('div',{class:'card'},
+    el('h3',{}, el('span',{text:'Lot '+(r.lot||'—')+'  ·  '+(r.brand||'—')}), el('small',{text:yearOf(r.sheet)+' · row '+r.row})),
+    el('div',{class:'grid'},
+      kv('Buyer',r.buyer), kv('Yarn Count',r.count), kv('Order No',r.order),
+      kv('F/Type',r.ftype), kv('Color',r.color)),
+    el('div',{class:'sec-b'},
+      el('div',{class:'row'}, el('label',{text:'Quality Comments',style:'margin:0'}), state),
+      qc,
+      el('div',{class:'row'}, el('label',{text:'Higher Management & Merchant',style:'margin:0'})),
+      mg,
+      el('div',{class:'btns',style:'margin-top:10px;display:flex;gap:8px'}, unlockBtn, saveBtn),
+      saveSt),
+    photoBox);
+  apply();
+  return c;
+}
+card.refreshers = [];
+
+/* ---------- photo helpers ---------- */
+function shrink(file, max=1800, q=0.82){
+  return new Promise((res,rej)=>{
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = ()=>{
+      let w=img.naturalWidth, h=img.naturalHeight;
+      const s = Math.min(1, max/Math.max(w,h)); w=Math.round(w*s); h=Math.round(h*s);
+      const cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+      const cx = cv.getContext('2d'); cx.fillStyle='#fff'; cx.fillRect(0,0,w,h); cx.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      cv.toBlob(b => b ? res(b) : rej(new Error('conversion failed')), 'image/jpeg', q);
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(url); rej(new Error('unsupported image')); };
+    img.src = url;
+  });
+}
+function toBase64(blob){
+  return new Promise((res,rej)=>{
+    const fr = new FileReader();
+    fr.onload = ()=>res(String(fr.result).split(',')[1]);
+    fr.onerror = ()=>rej(new Error('read failed'));
+    fr.readAsDataURL(blob);
+  });
+}
+
+/* ---------- password / lock ---------- */
+function refreshCards(){ card.refreshers.forEach(f=>f()); $('lockBtn').style.display = sessionPw ? '' : 'none'; }
+function lockAll(){ sessionPw=null; clearTimeout(lockTimer); refreshCards(); }
+function resetLock(){ clearTimeout(lockTimer); if (sessionPw) lockTimer = setTimeout(lockAll, AUTO_LOCK_MINUTES*60000); }
+function askPassword(){ $('pw').value=''; $('pwErr').textContent=''; $('overlay').classList.add('show'); setTimeout(()=>$('pw').focus(),50); }
+async function submitPassword(){
+  const p = $('pw').value; if (!p) return;
+  $('pwOk').disabled = true; $('pwErr').className='status'; $('pwErr').textContent='Checking…';
+  try{
+    await api({action:'verify', password:p});
+    sessionPw = p; $('overlay').classList.remove('show'); resetLock(); refreshCards();
+  }catch(e){ $('pwErr').className='status err'; $('pwErr').textContent = /password/i.test(e.message) ? 'Wrong password' : e.message; }
+  $('pwOk').disabled = false;
+}
+$('pwOk').addEventListener('click', submitPassword);
+$('pw').addEventListener('keydown', e => { if (e.key==='Enter') submitPassword(); });
+$('pwCancel').addEventListener('click', ()=> $('overlay').classList.remove('show'));
+$('lockBtn').addEventListener('click', lockAll);
+
+/* ---------- wiring ---------- */
+let t; const debounced = ()=>{ clearTimeout(t); t=setTimeout(()=>{ card.refreshers=[]; render(); refreshCards(); },150); };
+['lot','brand'].forEach(id => $(id).addEventListener('input', debounced));
+$('year').addEventListener('change', debounced);
+$('reload').addEventListener('click', ()=>{ card.refreshers=[]; loadData().then(refreshCards); });
+loadData();
+</script>
+</body>
+</html>
